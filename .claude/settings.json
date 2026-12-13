@@ -1,0 +1,15 @@
+{
+    "hooks": {
+        "PostToolUse": [
+            {
+                "matcher": "Edit|Write",
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "cd \"$CLAUDE_PROJECT_DIR\" || exit 2; out=$(.venv/bin/python -m pytest -q 2>&1); rc=$?; summary=$(printf '%s\\n' \"$out\" | tail -n 1); if [ $rc -eq 0 ]; then result=PASS; else result=FAIL; fi; echo \"[$(date '+%H:%M:%S')] hook ran: $result ($summary)\" >> .claude/hook.log; printf '%s\\n' \"$out\" 1>&2; [ $rc -eq 0 ] || exit 2"
+                    }
+                ]
+            }
+        ]
+    }
+}
