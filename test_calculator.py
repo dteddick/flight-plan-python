@@ -21,6 +21,26 @@ def test_same_point_is_zero():
     assert great_circle_nm(40.0, -73.0, 40.0, -73.0) == pytest.approx(0.0)
 
 
+def test_half_equator_matches_mean_earth_radius():
+    # Half the equator = pi * R. Mean Earth radius 6371.0 km (IUGG),
+    # 1 NM = 1.852 km exactly: pi * 6371.0 / 1.852 = 10807.28 NM.
+    assert great_circle_nm(0.0, 0.0, 0.0, 180.0) == pytest.approx(10807.28, abs=0.05)
+
+
+# Published haversine great-circle distances in NM (airmilescalculator.com,
+# Dec 2026). Together these use every airport in AIRPORTS, so a wrong
+# coordinate fails.
+@pytest.mark.parametrize("a, b, expected_nm", [
+    ("KORD", "KDEN", 770),  # published 770 NM
+    ("KDEN", "KLAX", 748),  # published 747.9 NM
+    ("KJFK", "KATL", 660),  # published 659.9 NM
+    ("KATL", "KORD", 527),  # published 527.2 NM
+])
+def test_published_airport_distances(a, b, expected_nm):
+    d = great_circle_nm(*AIRPORTS[a], *AIRPORTS[b])
+    assert d == pytest.approx(expected_nm, abs=5)
+
+
 def test_nm_to_km():
     assert nm_to_km(100) == pytest.approx(185.2)
 
